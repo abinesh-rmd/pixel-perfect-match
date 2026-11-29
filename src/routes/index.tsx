@@ -1,23 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ShieldCheck, Truck, BadgeCheck, Headset, ArrowRight, FileUp, Check, Sparkles, HeartPulse, Leaf } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { StoreLayout } from '@/components/store-layout';
+import { CategoryGrid } from '@/components/category-grid';
+import { ProductCard } from '@/components/product-card';
+import { catalogOptions } from '@/lib/catalog';
+import { pageHead } from '@/lib/metadata';
+import familyPhoto from '@/assets/healthy-family.jpg';
+export const Route=createFileRoute('/')({head:()=>pageHead('Your Health Our Priority','Discover healthcare essentials, vitamins, health devices and pharmacy care at MediCare Medical Shop.'),loader:({context})=>context.queryClient.ensureQueryData(catalogOptions),component:Home});
+function Home(){const {data}=useSuspenseQuery(catalogOptions);const selected=['medicines','vitamins','diabetes','personal-care','baby-care','devices','first-aid','skin-care'].flatMap(id=>data.categories.filter(c=>c.id===id));return <StoreLayout><section className="hero"><img className="hero-photo" src={familyPhoto} alt="A mother and daughter sharing a healthy, happy moment" width={1536} height={768} fetchPriority="high"/><div className="container-main"><div className="hero-content"><span className="hero-eyebrow"><ShieldCheck size={13}/>A little care. A healthier tomorrow.</span><h1>Your trusted<br/>online <span>medical store.</span></h1><p>Genuine healthcare products,<br/>delivered with care to your doorstep.</p><div className="hero-ctas"><Button asChild><Link to="/products" search={{q:'',category:'',offers:false}}>Shop now<ArrowRight/></Link></Button><Button variant="outline" asChild><Link to="/prescriptions"><FileUp/>Upload prescription</Link></Button></div><div className="hero-assurances"><span><Check/>Genuine products</span><span><Check/>Expert care</span><span><Check/>Secure shopping</span></div></div></div><div className="hero-dots" aria-hidden="true"><i/><i/><i/></div></section><section className="trust-band"><div className="container-main trust-grid">{[{Icon:BadgeCheck,title:'Quality you can trust',text:'Carefully selected healthcare essentials'},{Icon:Truck,title:'Care, at your doorstep',text:'Delivery service coming soon'},{Icon:ShieldCheck,title:'Your privacy matters',text:'Secure accounts & private prescriptions'},{Icon:Headset,title:'Here to help you',text:'Support for your everyday health'}].map(({Icon,title,text})=><div className="trust-item" key={title}><Icon className="trust-icon"/><div><strong>{title}</strong><p>{text}</p></div></div>)}</div></section><div className="container-main"><section className="store-section"><div className="section-heading"><div><h2>Shop by category</h2><p>Everything you need, for a healthier you.</p></div><Link to="/categories" className="view-all">View all categories<ArrowRight size={14}/></Link></div><CategoryGrid categories={selected}/></section><section className="store-section"><div className="section-heading"><div><h2>Everyday health essentials</h2><p>A little care goes a long way.</p></div><Link to="/products" search={{q:'',category:'',offers:false}} className="view-all">View all products<ArrowRight size={14}/></Link></div><div className="product-grid">{data.products.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></section><div className="promo-grid"><section className="promo"><div><span className="text-primary text-[10px] font-semibold">CARE MADE SIMPLE</span><h3>Your prescription.<br/>Our priority.</h3><p>Keep your prescriptions safe in one place.</p><Button variant="link" asChild className="px-0 text-xs"><Link to="/prescriptions">Upload prescription<ArrowRight/></Link></Button></div><HeartPulse className="promo-icon"/></section><section className="promo green"><div><span className="text-accent-foreground text-[10px] font-semibold">EVERYDAY WELLNESS</span><h3>Small habits.<br/>Healthier tomorrows.</h3><p>Explore vitamins & daily wellness essentials.</p><Button variant="link" asChild className="px-0 text-xs"><Link to="/products" search={{q:'',category:'vitamins',offers:false}}>Explore wellness<ArrowRight/></Link></Button></div><Leaf className="promo-icon"/></section></div><section className="store-section"><div className="section-heading"><div><h2>Care starts with confidence</h2><p>Your wellbeing is at the heart of everything we do.</p></div><Sparkles className="text-success" size={22}/></div><div className="grid md:grid-cols-3 gap-7 pb-4">{[['Thoughtfully selected','Healthcare essentials across 15 categories for every stage of life.'],['Prescriptions stay private','Your documents are securely stored and accessible only to you.'],['Responsible pharmacy care','Prescription medicines require verification by an authorized pharmacist.']].map(([title,text])=><div className="border-t pt-4" key={title}><h3 className="text-sm font-semibold mb-2">{title}</h3><p className="text-xs text-muted-foreground leading-6">{text}</p></div>)}</div></section></div></StoreLayout>;}

@@ -1,0 +1,1 @@
+export function Brand(){return <span className="brand"><span className="brand-name">Medi<span>Care</span></span><span className="brand-sub">MEDICAL SHOP</span><span className="brand-tag">Your Health Our Priority</span></span>;}

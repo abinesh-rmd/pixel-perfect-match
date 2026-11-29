@@ -1,0 +1,5 @@
+CREATE POLICY prescription_upload ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='prescriptions' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE POLICY prescription_file_read ON storage.objects FOR SELECT TO authenticated USING(bucket_id='prescriptions' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE POLICY prescription_file_delete ON storage.objects FOR DELETE TO authenticated USING(bucket_id='prescriptions' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE FUNCTION public.validate_cart_product() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ DECLARE p public.products; BEGIN SELECT * INTO p FROM public.products WHERE id=NEW.product_id; IF p.id IS NULL OR NOT p.active OR p.catalog_only OR p.prescription_required OR NEW.quantity>p.stock THEN RAISE EXCEPTION 'Product is not available for purchase'; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER cart_product_validation BEFORE INSERT OR UPDATE ON public.cart_items FOR EACH ROW EXECUTE FUNCTION public.validate_cart_product();

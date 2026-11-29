@@ -9,6 +9,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        medical: "bg-success text-primary-foreground hover:bg-success/90 shadow-sm",
+        cart: "border border-primary/20 bg-secondary text-primary hover:bg-primary hover:text-primary-foreground",
+        nav: "bg-transparent text-foreground hover:text-primary hover:bg-secondary shadow-none",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
